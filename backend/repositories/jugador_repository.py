@@ -1,10 +1,12 @@
+from psycopg.rows import dict_row
+
 from database.db import get_connection
 from models.jugador import Jugador
 
 
 def obtener_ids_existentes(jugadores_ids):
     """Subconjunto de jugadores_ids que efectivamente existen en la tabla.
-    Se usa para validar antes de insertar (evita el 500 de MySQL por FK
+    Se usa para validar antes de insertar (evita el 500 de la base por FK
     violation cuando llega un id inexistente, y da un mensaje claro)."""
     if not jugadores_ids:
         return set()
@@ -20,7 +22,7 @@ def obtener_ids_existentes(jugadores_ids):
 
 def obtener_todos():
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute("SELECT * FROM jugador ORDER BY nombre")
     filas = cursor.fetchall()
     cursor.close()
@@ -30,7 +32,7 @@ def obtener_todos():
 
 def obtener_por_id(jugador_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute("SELECT * FROM jugador WHERE id = %s", (jugador_id,))
     fila = cursor.fetchone()
     cursor.close()
@@ -42,11 +44,11 @@ def crear(nombre, fecha_nacimiento):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO jugador (nombre, fecha_nacimiento) VALUES (%s, %s)",
+        "INSERT INTO jugador (nombre, fecha_nacimiento) VALUES (%s, %s) RETURNING id",
         (nombre, fecha_nacimiento),
     )
+    nuevo_id = cursor.fetchone()[0]
     conn.commit()
-    nuevo_id = cursor.lastrowid
     cursor.close()
     conn.close()
     return nuevo_id

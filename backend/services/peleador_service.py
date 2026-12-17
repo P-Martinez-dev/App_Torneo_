@@ -1,6 +1,6 @@
 import os
 
-from mysql.connector import Error
+from psycopg.errors import ForeignKeyViolation
 from repositories import peleador_repository
 from services import cache_resultados
 from services import almacenamiento_service
@@ -96,12 +96,12 @@ def actualizar_peleador(peleador_id, nombre):
 def eliminar_peleador(peleador_id):
     try:
         eliminado = peleador_repository.eliminar(peleador_id)
-    except Error as e:
-        if e.errno == 1451:
-            raise PeleadorConHistorialError(
-                "No se puede eliminar un peleador que ya fue usado en algún partido"
-            )
-        raise
+    except ForeignKeyViolation:
+        # Algún partido todavía apunta a este peleador por foreign key (ver
+        # la misma situación en jugador_service.eliminar_jugador).
+        raise PeleadorConHistorialError(
+            "No se puede eliminar un peleador que ya fue usado en algún partido"
+        )
     if not eliminado:
         raise PeleadorNoEncontradoError(f"No existe el peleador {peleador_id}")
 

@@ -1,10 +1,12 @@
+from psycopg.rows import dict_row
+
 from database.db import get_connection
 from models.peleador import Peleador
 
 
 def obtener_todos():
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute("SELECT * FROM peleador ORDER BY nombre")
     filas = cursor.fetchall()
     cursor.close()
@@ -14,7 +16,7 @@ def obtener_todos():
 
 def obtener_por_id(peleador_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute("SELECT * FROM peleador WHERE id = %s", (peleador_id,))
     fila = cursor.fetchone()
     cursor.close()
@@ -25,9 +27,9 @@ def obtener_por_id(peleador_id):
 def crear(nombre):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO peleador (nombre) VALUES (%s)", (nombre,))
+    cursor.execute("INSERT INTO peleador (nombre) VALUES (%s) RETURNING id", (nombre,))
+    nuevo_id = cursor.fetchone()[0]
     conn.commit()
-    nuevo_id = cursor.lastrowid
     cursor.close()
     conn.close()
     return nuevo_id

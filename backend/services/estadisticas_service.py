@@ -448,14 +448,20 @@ def _stats_rey_de_la_cancha(jugador_id, torneos_finalizados, nombres=None):
     def _partido_donde_lo_eliminaron(partidos, jid):
         """El último partido que ese jugador perdió -- ahí perdió su última
         vida. Mismo criterio que la consulta que se hacía antes por
-        separado (la más reciente por fecha_jugado)."""
+        separado (la más reciente por fecha_jugado).
+
+        fecha_jugado va al segundo, así que dos partidos cargados en el
+        mismo segundo empatan: entre esos gana el de id más alto, que es
+        el que se creó después. Sin ese desempate, max() se quedaba con el
+        primero que apareciera en la lista, y eso dependía del orden en que
+        la base devolviera las filas."""
         perdidos = [
             p for p in partidos
             if (p.jugador1_id == jid or p.jugador2_id == jid) and p.ganador_id != jid
         ]
         if not perdidos:
             return None
-        return max(perdidos, key=lambda p: (p.fecha_jugado is not None, p.fecha_jugado))
+        return max(perdidos, key=lambda p: (p.fecha_jugado is not None, p.fecha_jugado, p.id))
 
     for t in torneos_cv:
         vidas_torneo = vidas_por_torneo.get(t.id, [])
