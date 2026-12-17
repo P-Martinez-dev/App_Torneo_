@@ -1,5 +1,13 @@
+from psycopg.rows import dict_row
+
 from database.db import get_connection
 from models.partido import Partido
+
+# Las consultas que devuelven varias filas llevan ORDER BY aunque el orden
+# "no importe": MySQL las devolvía en el orden del índice que usaba, y
+# parte de la lógica de servicios (desempates, "el primero que aparece")
+# dependía de eso sin decirlo. Postgres no garantiza ningún orden sin
+# ORDER BY -- puede cambiar de un día para el otro con los mismos datos.
 
 
 # =========================================================
@@ -33,7 +41,7 @@ def crear_uno(partido):
 
 def obtener_por_id(partido_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute("SELECT * FROM partido WHERE id = %s", (partido_id,))
     fila = cursor.fetchone()
     cursor.close()
@@ -43,7 +51,7 @@ def obtener_por_id(partido_id):
 
 def obtener_en_curso(torneo_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         "SELECT * FROM partido WHERE torneo_id = %s AND estado = 'en_curso' LIMIT 1",
         (torneo_id,),
@@ -62,7 +70,7 @@ def obtener_proximo_pendiente(torneo_id):
     trabado con un partido que nadie vuelve a ver.
     """
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT * FROM partido
            WHERE torneo_id = %s AND estado IN ('pendiente', 'pospuesto')
@@ -78,7 +86,7 @@ def obtener_proximo_pendiente(torneo_id):
 
 def obtener_pendientes_y_pospuestos(torneo_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT * FROM partido
            WHERE torneo_id = %s AND estado IN ('pendiente', 'pospuesto')
@@ -95,7 +103,7 @@ def obtener_por_torneo(torneo_id):
     """Todos los partidos del torneo, sin filtrar por estado. Sirve para
     inspeccionar cualquier fase/ronda (ej: ver los cuartos de final)."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         "SELECT * FROM partido WHERE torneo_id = %s ORDER BY orden ASC", (torneo_id,)
     )
@@ -151,13 +159,14 @@ def contar_pendientes_por_grupo(grupo_id):
 
 def obtener_finalizados_por_grupo(grupo_id, excluidos_ids):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     query = "SELECT * FROM partido WHERE grupo_id = %s AND estado = 'finalizado'"
     params = [grupo_id]
     if excluidos_ids:
         placeholders = ",".join(["%s"] * len(excluidos_ids))
         query += f" AND id NOT IN ({placeholders})"
         params += excluidos_ids
+    query += " ORDER BY id"
     cursor.execute(query, params)
     filas = cursor.fetchall()
     cursor.close()
@@ -167,7 +176,7 @@ def obtener_finalizados_por_grupo(grupo_id, excluidos_ids):
 
 def obtener_por_fase_y_ronda(torneo_id, fase, ronda):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         "SELECT * FROM partido WHERE torneo_id = %s AND fase = %s AND ronda = %s ORDER BY orden",
         (torneo_id, fase, ronda),
@@ -186,29 +195,26 @@ def reemplazar_partidos(ids_a_eliminar, nuevos_partidos):
     puestos, ni duplicados). Pensado para resembrar_bracket_manual.
     """
     conn = get_connection()
-    # Varias escrituras que tienen que aplicarse todas o ninguna: como la
-    # conexion viene en autocommit (para que las LECTURAS no paguen el costo
-    # de abrir y cerrar una transaccion en cada una), acá se abre uno
-    # explicito para no perder esa garantia.
-    conn.start_transaction()
     cursor = conn.cursor()
     try:
-        if ids_a_eliminar:
-            placeholders = ",".join(["%s"] * len(ids_a_eliminar))
-            cursor.execute(f"DELETE FROM partido WHERE id IN ({placeholders})", ids_a_eliminar)
+        # Varias escrituras que tienen que aplicarse todas o ninguna: como la
+        # conexion viene en autocommit (para que las LECTURAS no paguen el costo
+        # de abrir y cerrar una transaccion en cada una), acá se abre una
+        # explicita para no perder esa garantia. El bloque hace COMMIT al
+        # terminar, o ROLLBACK si sale por una excepcion.
+        with conn.transaction():
+            if ids_a_eliminar:
+                placeholders = ",".join(["%s"] * len(ids_a_eliminar))
+                cursor.execute(f"DELETE FROM partido WHERE id IN ({placeholders})", ids_a_eliminar)
 
-        if nuevos_partidos:
-            cursor.executemany(
-                """INSERT INTO partido
-                   (torneo_id, jugador1_id, jugador2_id, fase, ronda, jornada, orden, grupo_id, estado)
-                   VALUES (%(torneo_id)s, %(jugador1_id)s, %(jugador2_id)s, %(fase)s,
-                           %(ronda)s, %(jornada)s, %(orden)s, %(grupo_id)s, 'pendiente')""",
-                nuevos_partidos,
-            )
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
+            if nuevos_partidos:
+                cursor.executemany(
+                    """INSERT INTO partido
+                       (torneo_id, jugador1_id, jugador2_id, fase, ronda, jornada, orden, grupo_id, estado)
+                       VALUES (%(torneo_id)s, %(jugador1_id)s, %(jugador2_id)s, %(fase)s,
+                               %(ronda)s, %(jornada)s, %(orden)s, %(grupo_id)s, 'pendiente')""",
+                    nuevos_partidos,
+                )
     finally:
         cursor.close()
         conn.close()
@@ -225,13 +231,14 @@ def eliminar(partido_id):
 
 def obtener_finalizados_por_torneo(torneo_id, fase, excluidos_ids):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     query = "SELECT * FROM partido WHERE torneo_id = %s AND fase = %s AND estado = 'finalizado'"
     params = [torneo_id, fase]
     if excluidos_ids:
         placeholders = ",".join(["%s"] * len(excluidos_ids))
         query += f" AND id NOT IN ({placeholders})"
         params += excluidos_ids
+    query += " ORDER BY id"
     cursor.execute(query, params)
     filas = cursor.fetchall()
     cursor.close()
@@ -258,12 +265,17 @@ def obtener_partido_eliminacion(torneo_id, jugador_id):
     en ese torneo específico -- o None si nunca fue eliminado ahí (fue
     campeón, o el torneo sigue en curso)."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
+    # NULLS LAST: MySQL pone los NULL al final en un orden DESC y Postgres
+    # al principio. Se escribe explícito para conservar el comportamiento
+    # de antes (un partido sin fecha_jugado nunca le gana a uno con fecha).
+    # El "id DESC" desempata dos partidos cargados en el mismo segundo: el
+    # último creado es el que lo eliminó.
     cursor.execute(
         """SELECT * FROM partido
            WHERE torneo_id = %s AND fase = 'rey_de_la_cancha' AND estado = 'finalizado'
              AND (jugador1_id = %s OR jugador2_id = %s) AND ganador_id != %s
-           ORDER BY fecha_jugado DESC LIMIT 1""",
+           ORDER BY fecha_jugado DESC NULLS LAST, id DESC LIMIT 1""",
         (torneo_id, jugador_id, jugador_id, jugador_id),
     )
     fila = cursor.fetchone()
@@ -285,7 +297,7 @@ def obtener_finalizados_por_jugador(jugador_id):
     'ahora', y ordenar por eso invierte la cronología real entre torneos
     reconstruidos en distinto orden al que pasaron en la vida real."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT p.* FROM partido p
            JOIN torneo t ON t.id = p.torneo_id
@@ -309,11 +321,12 @@ def obtener_finalizados_por_torneos(torneos_ids):
     if not torneos_ids:
         return []
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     placeholders = ",".join(["%s"] * len(torneos_ids))
     cursor.execute(
         f"""SELECT * FROM partido WHERE torneo_id IN ({placeholders})
-            AND estado = 'finalizado' AND fase NOT IN ('repechaje', 'desempate')""",
+            AND estado = 'finalizado' AND fase NOT IN ('repechaje', 'desempate')
+            ORDER BY torneo_id, id""",
         torneos_ids,
     )
     filas = cursor.fetchall()
@@ -324,7 +337,7 @@ def obtener_finalizados_por_torneos(torneos_ids):
 
 def obtener_ganadores_ultima_ronda(torneo_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT ganador_id FROM partido
            WHERE torneo_id = %s AND fase = 'eliminacion'
@@ -341,7 +354,7 @@ def obtener_ganadores_ultima_ronda(torneo_id):
 def obtener_perdedores_ultima_ronda(torneo_id):
     """Los dos que pierden semifinal, para armar el partido por el tercer puesto."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT jugador1_id, jugador2_id, ganador_id FROM partido
            WHERE torneo_id = %s AND fase = 'eliminacion'
@@ -374,27 +387,27 @@ def marcar_en_curso(partido_id):
 
 def marcar_pospuesto(partido_id):
     conn = get_connection()
+    cursor = conn.cursor(row_factory=dict_row)
     # Varias escrituras que tienen que aplicarse todas o ninguna: como la
     # conexion viene en autocommit (para que las LECTURAS no paguen el costo
-    # de abrir y cerrar una transaccion en cada una), acá se abre uno
-    # explicito para no perder esa garantia.
-    conn.start_transaction()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT torneo_id, fase FROM partido WHERE id = %s", (partido_id,))
-    partido = cursor.fetchone()
+    # de abrir y cerrar una transaccion en cada una), acá se abre una
+    # explicita para no perder esa garantia. El bloque hace COMMIT al
+    # terminar, o ROLLBACK si sale por una excepcion.
+    with conn.transaction():
+        cursor.execute("SELECT torneo_id, fase FROM partido WHERE id = %s", (partido_id,))
+        partido = cursor.fetchone()
 
-    cursor.execute(
-        """SELECT COALESCE(MAX(orden), 0) AS max_orden FROM partido
-           WHERE torneo_id = %s AND fase = %s""",
-        (partido["torneo_id"], partido["fase"]),
-    )
-    nuevo_orden = cursor.fetchone()["max_orden"] + 1
+        cursor.execute(
+            """SELECT COALESCE(MAX(orden), 0) AS max_orden FROM partido
+               WHERE torneo_id = %s AND fase = %s""",
+            (partido["torneo_id"], partido["fase"]),
+        )
+        nuevo_orden = cursor.fetchone()["max_orden"] + 1
 
-    cursor.execute(
-        "UPDATE partido SET estado = 'pospuesto', orden = %s WHERE id = %s",
-        (nuevo_orden, partido_id),
-    )
-    conn.commit()
+        cursor.execute(
+            "UPDATE partido SET estado = 'pospuesto', orden = %s WHERE id = %s",
+            (nuevo_orden, partido_id),
+        )
     cursor.close()
     conn.close()
 
@@ -453,12 +466,16 @@ def marcar_no_realizado(partido_id):
 
 def descontar_vida(torneo_id, jugador_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
+    # Postgres no tiene el "UPDATE ... JOIN" de MySQL: la tabla con la que
+    # se cruza va en FROM y la condición del JOIN pasa al WHERE. Además, a
+    # la izquierda del SET va el nombre de la columna solo, sin el alias.
     cursor.execute(
         """UPDATE torneo_jugador_vidas tjv
-           JOIN torneo_jugador tj ON tj.id = tjv.torneo_jugador_id
-           SET tjv.vidas = tjv.vidas - 1
-           WHERE tj.torneo_id = %s AND tj.jugador_id = %s""",
+           SET vidas = tjv.vidas - 1
+           FROM torneo_jugador tj
+           WHERE tj.id = tjv.torneo_jugador_id
+             AND tj.torneo_id = %s AND tj.jugador_id = %s""",
         (torneo_id, jugador_id),
     )
     conn.commit()
@@ -504,15 +521,18 @@ def reencolar(torneo_id, jugador_id, nueva_posicion):
 
 
 def _actualizar_vidas(torneo_id, jugador_id, **campos):
-    sets = ", ".join(f"tjv.{campo} = %s" for campo in campos)
+    # Sin el alias "tjv." delante: en Postgres la columna a la izquierda
+    # del SET no lleva alias (ver descontar_vida).
+    sets = ", ".join(f"{campo} = %s" for campo in campos)
     valores = list(campos.values()) + [torneo_id, jugador_id]
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
         f"""UPDATE torneo_jugador_vidas tjv
-            JOIN torneo_jugador tj ON tj.id = tjv.torneo_jugador_id
             SET {sets}
-            WHERE tj.torneo_id = %s AND tj.jugador_id = %s""",
+            FROM torneo_jugador tj
+            WHERE tj.id = tjv.torneo_jugador_id
+              AND tj.torneo_id = %s AND tj.jugador_id = %s""",
         valores,
     )
     conn.commit()
@@ -555,13 +575,16 @@ def obtener_primero_en_cola(torneo_id, grupo_id=None):
                         "torneo_jugador_grupo WHERE grupo_id = %s)")
         params.append(grupo_id)
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
+    # NULLS FIRST: MySQL pone los NULL al principio en un orden ASC y
+    # Postgres al final. Se escribe explícito para conservar el
+    # comportamiento de antes.
     cursor.execute(
         f"""SELECT tj.jugador_id FROM torneo_jugador_vidas tjv
             JOIN torneo_jugador tj ON tj.id = tjv.torneo_jugador_id
             WHERE tj.torneo_id = %s AND tjv.eliminado = FALSE
               AND tjv.en_cancha = FALSE{filtro_grupo}
-            ORDER BY tjv.posicion_cola ASC LIMIT 1""",
+            ORDER BY tjv.posicion_cola ASC NULLS FIRST LIMIT 1""",
         params,
     )
     fila = cursor.fetchone()
@@ -603,12 +626,13 @@ def obtener_partidos_rey_de_la_cancha_de_torneos(torneos_ids):
     if not torneos_ids:
         return {}
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     placeholders = ",".join(["%s"] * len(torneos_ids))
     cursor.execute(
         f"""SELECT * FROM partido
             WHERE torneo_id IN ({placeholders})
-              AND fase = 'rey_de_la_cancha' AND estado = 'finalizado'""",
+              AND fase = 'rey_de_la_cancha' AND estado = 'finalizado'
+            ORDER BY torneo_id, id""",
         torneos_ids,
     )
     filas = cursor.fetchall()
@@ -628,7 +652,7 @@ def obtener_vidas_de_jugadores(torneo_id, jugadores_ids):
     if not jugadores_ids:
         return {}
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     placeholders = ",".join(["%s"] * len(jugadores_ids))
     cursor.execute(
         f"""SELECT tj.jugador_id, tjv.vidas

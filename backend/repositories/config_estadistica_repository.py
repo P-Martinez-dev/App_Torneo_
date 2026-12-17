@@ -19,8 +19,8 @@ def actualizar_visibilidad(clave, visible):
     cursor = conn.cursor()
     cursor.execute(
         """INSERT INTO config_estadistica (clave, visible) VALUES (%s, %s)
-           ON DUPLICATE KEY UPDATE visible = %s""",
-        (clave, visible, visible),
+           ON CONFLICT (clave) DO UPDATE SET visible = EXCLUDED.visible""",
+        (clave, visible),
     )
     conn.commit()
     cursor.close()

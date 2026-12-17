@@ -68,13 +68,14 @@ done
 
 echo ""
 echo "   IMPORTANTE: revisá backend/.env y completá los datos de tu base"
-echo "   (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME)."
+echo "   (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, y DB_SSLMODE=require"
+echo "   si es la base de Aiven)."
 echo "   Si vas a usar la base en la nube, copiá esos valores desde ahí."
 
 echo ""
-read -p "==> ¿(Re)inicializar una base MySQL LOCAL desde cero? Esto BORRA todo lo que tengas en esa base. [s/N] " respuesta
+read -p "==> ¿(Re)inicializar una base PostgreSQL LOCAL desde cero? Esto BORRA todo lo que tengas en esa base. [s/N] " respuesta
 if [[ "$respuesta" =~ ^[sS]$ ]]; then
-    read -p "    Usuario de MySQL: " db_user
+    read -p "    Usuario de PostgreSQL: " db_user
     read -p "    Nombre de la base [torneos]: " db_name
     db_name="${db_name:-torneos}"
     echo "    OJO: esto borra y recrea '$db_name' entera."
@@ -82,15 +83,24 @@ if [[ "$respuesta" =~ ^[sS]$ ]]; then
     if [ "$confirmacion" != "$db_name" ]; then
         echo "    No coincide. Se canceló, no se tocó nada."
     else
-        mysql -u "$db_user" -p -e "DROP DATABASE IF EXISTS \`$db_name\`; CREATE DATABASE \`$db_name\`;"
-        mysql -u "$db_user" -p "$db_name" < schema.sql
+        # -h localhost para entrar por TCP con usuario y contraseña (sin -h,
+        # psql usa el socket local y Postgres exige que el usuario del
+        # sistema se llame igual que el de la base). La base se borra y se
+        # crea desde 'postgres', que existe siempre: no se puede borrar la
+        # base a la que uno está conectado.
+        psql -h localhost -U "$db_user" -d postgres \
+             -c "DROP DATABASE IF EXISTS \"$db_name\";" \
+             -c "CREATE DATABASE \"$db_name\";"
+        # ON_ERROR_STOP: si una sentencia del esquema falla, que corte ahí
+        # en vez de seguir y dejar la base creada a medias.
+        psql -h localhost -U "$db_user" -d "$db_name" -v ON_ERROR_STOP=1 -f schema.sql
         echo "    Base '$db_name' recreada desde cero con schema.sql."
     fi
 else
     echo "    Se salteó la inicialización de la base."
     echo "    Si hace falta, se corre a mano con:"
-    echo "      mysql -u tu_usuario -p -e \"CREATE DATABASE torneos;\""
-    echo "      mysql -u tu_usuario -p torneos < schema.sql"
+    echo "      psql -h localhost -U tu_usuario -d postgres -c \"CREATE DATABASE torneos;\""
+    echo "      psql -h localhost -U tu_usuario -d torneos -v ON_ERROR_STOP=1 -f schema.sql"
 fi
 
 echo ""

@@ -1,4 +1,12 @@
+from psycopg.rows import dict_row
+
 from database.db import get_connection
+
+# Las consultas que devuelven varias filas llevan ORDER BY aunque el orden
+# "no importe": MySQL las devolvía en el orden del índice que usaba, y
+# parte de la lógica de servicios (desempates, "el primero que aparece")
+# dependía de eso sin decirlo. Postgres no garantiza ningún orden sin
+# ORDER BY -- puede cambiar de un día para el otro con los mismos datos.
 
 
 def obtener_id(torneo_id, jugador_id):
@@ -100,11 +108,12 @@ def obtener_clasificados(torneo_id):
     """Devuelve [{jugador_id, grupo_id}] de todos los que clasificaron TRUE,
     tanto de grupos originales como de repechaje/desempate."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT tj.jugador_id, tjg.grupo_id FROM torneo_jugador_grupo tjg
            JOIN torneo_jugador tj ON tj.id = tjg.torneo_jugador_id
-           WHERE tj.torneo_id = %s AND tjg.clasificado = TRUE""",
+           WHERE tj.torneo_id = %s AND tjg.clasificado = TRUE
+           ORDER BY tj.jugador_id, tjg.grupo_id""",
         (torneo_id,),
     )
     filas = cursor.fetchall()
@@ -115,13 +124,14 @@ def obtener_clasificados(torneo_id):
 
 def obtener_jugadores_de_grupo(grupo_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT tj.id AS torneo_jugador_id, j.id AS jugador_id, j.nombre
            FROM torneo_jugador_grupo tjg
            JOIN torneo_jugador tj ON tj.id = tjg.torneo_jugador_id
            JOIN jugador j ON j.id = tj.jugador_id
-           WHERE tjg.grupo_id = %s""",
+           WHERE tjg.grupo_id = %s
+           ORDER BY tjg.torneo_jugador_id""",
         (grupo_id,),
     )
     filas = cursor.fetchall()
@@ -150,12 +160,13 @@ def contar_repechajes_y_desempates(jugador_id):
 
 def obtener_jugadores_de_torneo(torneo_id):
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT tj.id AS torneo_jugador_id, j.id AS jugador_id, j.nombre
            FROM torneo_jugador tj
            JOIN jugador j ON j.id = tj.jugador_id
-           WHERE tj.torneo_id = %s""",
+           WHERE tj.torneo_id = %s
+           ORDER BY tj.jugador_id""",
         (torneo_id,),
     )
     filas = cursor.fetchall()
@@ -173,13 +184,14 @@ def obtener_jugadores_de_torneos(torneos_ids):
     if not torneos_ids:
         return {}
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     placeholders = ",".join(["%s"] * len(torneos_ids))
     cursor.execute(
         f"""SELECT tj.torneo_id, tj.id AS torneo_jugador_id, j.id AS jugador_id, j.nombre
             FROM torneo_jugador tj
             JOIN jugador j ON j.id = tj.jugador_id
-            WHERE tj.torneo_id IN ({placeholders})""",
+            WHERE tj.torneo_id IN ({placeholders})
+            ORDER BY tj.torneo_id, tj.jugador_id""",
         torneos_ids,
     )
     filas = cursor.fetchall()
@@ -202,7 +214,7 @@ def obtener_jugadores_de_grupos_de_torneos(torneos_ids):
     if not torneos_ids:
         return {}
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     placeholders = ",".join(["%s"] * len(torneos_ids))
     cursor.execute(
         f"""SELECT g.torneo_id, tjg.grupo_id, tj.id AS torneo_jugador_id, j.id AS jugador_id, j.nombre
@@ -210,7 +222,8 @@ def obtener_jugadores_de_grupos_de_torneos(torneos_ids):
             JOIN grupo g ON g.id = tjg.grupo_id
             JOIN torneo_jugador tj ON tj.id = tjg.torneo_jugador_id
             JOIN jugador j ON j.id = tj.jugador_id
-            WHERE g.torneo_id IN ({placeholders}) AND g.tipo = 'grupo'""",
+            WHERE g.torneo_id IN ({placeholders}) AND g.tipo = 'grupo'
+            ORDER BY g.torneo_id, tjg.grupo_id, tjg.torneo_jugador_id""",
         torneos_ids,
     )
     filas = cursor.fetchall()
@@ -226,7 +239,7 @@ def obtener_jugadores_de_grupos_de_torneos(torneos_ids):
 def obtener_grupo_original(torneo_id, jugador_id):
     """El grupo de tipo 'grupo' (no repechaje/desempate) al que pertenece el jugador."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT g.id, g.nombre FROM torneo_jugador_grupo tjg
            JOIN torneo_jugador tj ON tj.id = tjg.torneo_jugador_id
@@ -243,12 +256,13 @@ def obtener_grupo_original(torneo_id, jugador_id):
 def obtener_vidas_de_torneo(torneo_id):
     """Estado de vidas de todos los jugadores de un torneo modo 'rey_de_la_cancha'."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT tj.jugador_id, tjv.eliminado, tjv.orden_eliminacion
            FROM torneo_jugador_vidas tjv
            JOIN torneo_jugador tj ON tj.id = tjv.torneo_jugador_id
-           WHERE tj.torneo_id = %s""",
+           WHERE tj.torneo_id = %s
+           ORDER BY tj.jugador_id""",
         (torneo_id,),
     )
     filas = cursor.fetchall()
@@ -263,13 +277,14 @@ def obtener_vidas_de_torneos(torneos_ids):
     if not torneos_ids:
         return {}
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     placeholders = ",".join(["%s"] * len(torneos_ids))
     cursor.execute(
         f"""SELECT tj.torneo_id, tj.jugador_id, tjv.eliminado, tjv.orden_eliminacion
             FROM torneo_jugador_vidas tjv
             JOIN torneo_jugador tj ON tj.id = tjv.torneo_jugador_id
-            WHERE tj.torneo_id IN ({placeholders})""",
+            WHERE tj.torneo_id IN ({placeholders})
+            ORDER BY tj.torneo_id, tj.jugador_id""",
         torneos_ids,
     )
     filas = cursor.fetchall()
@@ -285,13 +300,14 @@ def obtener_vidas_de_grupo(grupo_id):
     """Estado de vidas de los jugadores de UN grupo (para los grupos que se
     juegan a rey de la cancha, donde cada uno lleva su propia cola)."""
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(
         """SELECT tj.jugador_id, tjv.eliminado, tjv.orden_eliminacion
            FROM torneo_jugador_vidas tjv
            JOIN torneo_jugador tj ON tj.id = tjv.torneo_jugador_id
            JOIN torneo_jugador_grupo tjg ON tjg.torneo_jugador_id = tj.id
-           WHERE tjg.grupo_id = %s""",
+           WHERE tjg.grupo_id = %s
+           ORDER BY tjg.torneo_jugador_id""",
         (grupo_id,),
     )
     filas = cursor.fetchall()

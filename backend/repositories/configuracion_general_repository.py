@@ -1,3 +1,5 @@
+from psycopg.rows import dict_row
+
 from database.db import get_connection
 
 CAMPOS = (
@@ -10,7 +12,7 @@ CAMPOS = (
 
 def obtener():
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor(row_factory=dict_row)
     cursor.execute(f"SELECT {CAMPOS} FROM configuracion_general WHERE id = 1")
     fila = cursor.fetchone()
     cursor.close()

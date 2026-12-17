@@ -1,6 +1,6 @@
 import os
 
-from mysql.connector import Error
+from psycopg.errors import ForeignKeyViolation
 from repositories import jugador_repository
 from services import cache_resultados
 from services import almacenamiento_service
@@ -109,13 +109,13 @@ def actualizar_jugador(jugador_id, nombre, fecha_nacimiento=None):
 def eliminar_jugador(jugador_id):
     try:
         eliminado = jugador_repository.eliminar(jugador_id)
-    except Error as e:
-        # error 1451 = "Cannot delete or update a parent row: a foreign key constraint fails"
-        if e.errno == 1451:
-            raise JugadorConHistorialError(
-                "No se puede eliminar un jugador que ya participó en torneos o partidos"
-            )
-        raise
+    except ForeignKeyViolation:
+        # Otra tabla (torneo_jugador, partido) todavía apunta a este jugador
+        # por foreign key. Era el error 1451 de MySQL; en Postgres tiene su
+        # propia clase de excepción, así que no hace falta mirar el código.
+        raise JugadorConHistorialError(
+            "No se puede eliminar un jugador que ya participó en torneos o partidos"
+        )
     if not eliminado:
         raise JugadorNoEncontradoError(f"No existe el jugador {jugador_id}")
     _borrar_archivo_existente(jugador_id, "vertical")
