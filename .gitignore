@@ -20,3 +20,9 @@ backend/static/uploads/
 # Archivos del sistema operativo / editor
 .DS_Store
 *.swp
+
+# Volcados y backups de la base -- traen datos de gente real y los hashes
+# de las contraseñas de los admins, nunca al repo
+datos_migracion*.sql
+backup*.sql
+backup_*.zip
