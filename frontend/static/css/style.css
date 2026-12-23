@@ -1772,3 +1772,309 @@ a.llaves-campeon:hover { box-shadow: 0 4px 16px rgba(227, 30, 36, 0.35); }
 .diferencia-a-favor { color: var(--marker); font-weight: 500; }
 .diferencia-en-contra { color: var(--stamp); font-weight: 500; }
 .diferencia-pareja { color: var(--graphite); }
+
+
+/* ---------- La historia: línea de tiempo ---------- */
+.linea-tiempo {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 34px;
+  position: relative;
+}
+.linea-tiempo::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 28px;
+  bottom: 90px;                /* termina en el último nodo, no debajo */
+  width: 3px;
+  background: var(--stamp);
+}
+.linea-tiempo-fecha { position: relative; margin-bottom: 26px; scroll-margin-top: 24px; }
+/* El nodo es un rombo: el mismo corte en diagonal que usan los botones. */
+.linea-tiempo-fecha::before {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: 24px;
+  width: 17px;
+  height: 17px;
+  background: var(--paper);
+  border: 3px solid var(--stamp);
+  transform: rotate(45deg);
+}
+.linea-tiempo-fecha:hover::before,
+.linea-tiempo-cierre::before { background: var(--stamp); }
+.linea-tiempo-tarjeta {
+  display: block;
+  max-width: 760px;
+  padding: 20px 24px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.linea-tiempo-tarjeta:hover,
+.linea-tiempo-tarjeta:focus-visible { transform: translateX(6px); border-color: var(--ink); }
+.linea-tiempo-nombre {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+.linea-tiempo-titular { margin: 0 0 18px; font-size: 18px; line-height: 1.4; }
+.linea-tiempo-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.linea-tiempo-pie .ticket-fecha { margin: 0; }
+.linea-tiempo-campeones { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.linea-tiempo-campeon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+.linea-tiempo-campeon .placa-icono { width: 36px; height: 36px; font-size: 18px; }
+.linea-tiempo-cierre .linea-tiempo-tarjeta { background: var(--stamp); border-color: var(--stamp); }
+.linea-tiempo-cierre .linea-tiempo-titular { margin-bottom: 0; }
+
+/* ---------- La historia: wrapped ---------- */
+.placa-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 2px solid currentColor;
+  background: var(--paper);
+}
+.placa-icono-placeholder {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Cada placa es un color pleno. El texto va siempre en el color de más
+   contraste con ese fondo (sobre el cian y el hueso, el negro). */
+.placa { position: relative; overflow: hidden; padding: 48px 28px; background: var(--paper); color: var(--ink); }
+.placa-negro { background: var(--paper); }
+.placa-rojo { background: var(--stamp); }
+.placa-cian { background: var(--marker); color: var(--paper); }
+.placa-hueso { background: var(--ink); color: var(--paper); }
+.placa-contenido { position: relative; width: 100%; max-width: 560px; margin: auto; }
+.placa-etiqueta {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 14px;
+}
+.placa-negro .placa-etiqueta { color: var(--marker); }
+.placa-destacado {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(76px, 25vw, 140px);
+  line-height: 0.88;
+  text-transform: uppercase;
+  margin: 0 0 24px;
+}
+.placa-destacado-corto { font-size: clamp(140px, 48vw, 270px); }
+.placa-destacado-largo { font-size: clamp(56px, 16vw, 92px); overflow-wrap: anywhere; }
+.placa-titulo {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 15vw, 88px);
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  margin: 0 0 24px;
+}
+.placa-texto { font-size: clamp(20px, 5.4vw, 26px); font-weight: 500; line-height: 1.35; margin: 0; }
+.placa-anecdota { white-space: pre-line; }
+
+.placa-jugadores {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 30px 0 0;
+  padding: 0;
+}
+.placa-jugadores li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+.placa-jugadores-muchos { gap: 14px 10px; }
+.placa-jugadores-muchos li { width: 58px; font-size: 11px; }
+.placa-jugadores-muchos .placa-icono { width: 48px; height: 48px; font-size: 24px; }
+
+.placa-datos { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+.placa-datos div { display: flex; flex-direction: column-reverse; }
+.placa-datos dt { font-family: var(--font-mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+.placa-datos dd { margin: 0; font-family: var(--font-display); font-size: 60px; font-weight: 800; line-height: 1; }
+
+/* Podio */
+.podio-primero { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 20px; margin-bottom: 26px; }
+.podio-primero .placa-icono { width: 104px; height: 104px; font-size: 52px; border-color: var(--stamp); border-width: 4px; }
+.podio-primero .placa-titulo { margin: 0; }
+.podio-vertical {
+  display: block;
+  max-width: 100%;
+  height: min(38vh, 340px);
+  object-fit: contain;
+  object-position: left bottom;
+  margin-bottom: 14px;
+}
+.podio-resto { list-style: none; margin: 0; padding: 0; }
+.podio-resto li {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 2px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.podio-puesto { font-family: var(--font-mono); font-size: 18px; color: var(--graphite); }
+
+/* Ranking */
+.placa-ranking { list-style: none; margin: 0; padding: 0; }
+.placa-ranking li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 2px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.placa-ranking-puesto { width: 26px; color: var(--graphite); }
+.placa-ranking-lider .placa-ranking-puesto { color: var(--stamp); }
+.placa-ranking-movimiento { font-family: var(--font-mono); font-size: 13px; }
+.placa-ranking-puntos { margin-left: auto; font-family: var(--font-mono); font-size: 15px; font-weight: 400; white-space: nowrap; }
+
+.placa-datos-portada { margin-top: 34px; }
+
+/* El rojo de .btn-stamp se pierde sobre una placa roja. */
+.btn-hueso { background: var(--ink); color: var(--paper); }
+.btn-hueso:hover { background: var(--card); color: var(--ink); }
+.placa-rojo .btn-ghost:hover { background: rgba(0, 0, 0, 0.25); }
+.placa-acciones { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 32px; }
+
+/* Con JS: pantalla completa y de a una placa. Sin JS nada de esto aplica y
+   las placas quedan apiladas en la página. */
+.wrapped-cabecera, .wrapped-controles { display: none; }
+.wrapped-activo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+.wrapped-activo .wrapped-placas { position: absolute; inset: 0; cursor: pointer; }
+.wrapped-activo .placa { display: none; }
+.wrapped-activo .placa-activa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-y: auto;
+  padding: 84px 28px 88px;
+  animation: placa-entra 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Entra cortando en diagonal, como el resto de los cortes de la app. */
+@keyframes placa-entra {
+  from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 130% 100%); }
+  to { clip-path: polygon(-30% 0, 100% 0, 100% 100%, 0 100%); }
+}
+/* La cabecera y los controles van arriba de placas de cualquier color: un
+   fondo negro propio los mantiene legibles en todas. */
+.wrapped-activo .wrapped-cabecera {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  padding: 10px 14px 6px;
+  background: var(--paper);
+}
+.wrapped-progreso { display: flex; gap: 4px; }
+.wrapped-progreso span { flex: 1; height: 4px; background: var(--slate); }
+.wrapped-progreso .wrapped-tramo-visto { background: var(--stamp); }
+.wrapped-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.wrapped-barra > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrapped-cerrar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  font-size: 18px;
+  text-decoration: none;
+}
+.wrapped-activo .wrapped-controles {
+  display: flex;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+}
+.wrapped-contador { min-width: 64px; text-align: center; font-family: var(--font-mono); font-size: 13px; color: var(--graphite); }
+.wrapped-flecha {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 52px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.wrapped-flecha::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-top: 4px solid currentColor;
+  border-left: 4px solid currentColor;
+}
+.wrapped-flecha-izq::before { transform: rotate(-45deg); }
+.wrapped-flecha-der::before { transform: rotate(135deg); }
+.wrapped-flecha:disabled { color: var(--slate); cursor: default; }
+.wrapped-flecha:focus-visible, .wrapped-cerrar:focus-visible { outline: 3px solid var(--stamp); outline-offset: -4px; }

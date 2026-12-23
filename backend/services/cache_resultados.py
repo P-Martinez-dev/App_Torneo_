@@ -64,7 +64,7 @@ def _recalentar_todo():
     try:
         from services import (
             estadisticas_generales_service, tabla_general_service,
-            torneo_service, jugador_service, peleador_service,
+            torneo_service, jugador_service, peleador_service, historia_service,
         )
         funciones = {
             "config-general":         estadisticas_generales_service.obtener_config_general,
@@ -73,6 +73,7 @@ def _recalentar_todo():
             "listado-peleadores":     peleador_service.listar_peleadores,
             "tabla-general:[]":       tabla_general_service.calcular_tabla_general,
             "estadisticas-generales": estadisticas_generales_service.obtener_estadisticas_generales,
+            "historia":               historia_service.obtener_historia,
         }
         with app.app_context():
             for _nombre, clave in _PASOS:
@@ -99,6 +100,7 @@ _PASOS = [
     ("Listado de peleadores",   "listado-peleadores"),
     ("Tabla de posiciones",     "tabla-general:[]"),
     ("Estadísticas generales",  "estadisticas-generales"),
+    ("La historia",             "historia"),
 ]
 
 
@@ -125,7 +127,7 @@ def calentar(app):
         try:
             from services import (
                 estadisticas_generales_service, tabla_general_service,
-                torneo_service, jugador_service, peleador_service,
+                torneo_service, jugador_service, peleador_service, historia_service,
             )
             funciones = {
                 "config-general":         estadisticas_generales_service.obtener_config_general,
@@ -134,6 +136,7 @@ def calentar(app):
                 "listado-peleadores":     peleador_service.listar_peleadores,
                 "tabla-general:[]":       tabla_general_service.calcular_tabla_general,
                 "estadisticas-generales": estadisticas_generales_service.obtener_estadisticas_generales,
+                "historia":               historia_service.obtener_historia,
             }
             with app.app_context():
                 for nombre, clave in _PASOS:

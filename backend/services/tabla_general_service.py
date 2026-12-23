@@ -303,25 +303,53 @@ def calcular_tabla_general(
         torneos_anteriores = torneos[:-1]
         partidos_anteriores = [p for p in partidos if p.torneo_id != torneo_mas_reciente.id]
         resultado_anterior = _armar_tabla(torneos_anteriores, puestos_por_torneo, partidos_anteriores, nombres)
-        puesto_anterior_por_jugador = {f["jugador_id"]: f["puesto"] for f in resultado_anterior}
-
-        for fila in resultado:
-            puesto_antes = puesto_anterior_por_jugador.get(fila["jugador_id"])
-            if puesto_antes is None:
-                fila["movimiento"] = {"tipo": "nuevo", "cantidad": 0}
-            else:
-                delta = puesto_antes - fila["puesto"]
-                if delta > 0:
-                    fila["movimiento"] = {"tipo": "subio", "cantidad": delta}
-                elif delta < 0:
-                    fila["movimiento"] = {"tipo": "bajo", "cantidad": abs(delta)}
-                else:
-                    fila["movimiento"] = {"tipo": "igual", "cantidad": 0}
+        _agregar_movimiento(resultado, resultado_anterior)
     else:
         for fila in resultado:
             fila["movimiento"] = None
 
     return resultado
+
+
+def calcular_rankings_por_fecha(torneos, puestos_por_torneo, partidos, nombres):
+    """El ranking general tal como quedó después de CADA fecha: una tabla
+    por torneo, en el mismo orden en que vienen (cronológico), cada una con
+    el movimiento respecto de la anterior. La última coincide con la tabla
+    general actual.
+
+    Recibe todo ya calculado y no hace ninguna consulta -- la usa La
+    historia, que ya tiene estos datos en memoria."""
+    rankings = []
+    for cantidad in range(1, len(torneos) + 1):
+        hasta_aca = torneos[:cantidad]
+        ids = {t.id for t in hasta_aca}
+        tabla = _armar_tabla(hasta_aca, puestos_por_torneo, [p for p in partidos if p.torneo_id in ids], nombres)
+        if rankings:
+            _agregar_movimiento(tabla, rankings[-1])
+        else:
+            for fila in tabla:
+                fila["movimiento"] = None
+        rankings.append(tabla)
+    return rankings
+
+
+def _agregar_movimiento(resultado, resultado_anterior):
+    """Le suma a cada fila cuánto subió o bajó respecto de otra tabla
+    anterior (ver 'movimiento' en calcular_tabla_general)."""
+    puesto_anterior_por_jugador = {f["jugador_id"]: f["puesto"] for f in resultado_anterior}
+
+    for fila in resultado:
+        puesto_antes = puesto_anterior_por_jugador.get(fila["jugador_id"])
+        if puesto_antes is None:
+            fila["movimiento"] = {"tipo": "nuevo", "cantidad": 0}
+        else:
+            delta = puesto_antes - fila["puesto"]
+            if delta > 0:
+                fila["movimiento"] = {"tipo": "subio", "cantidad": delta}
+            elif delta < 0:
+                fila["movimiento"] = {"tipo": "bajo", "cantidad": abs(delta)}
+            else:
+                fila["movimiento"] = {"tipo": "igual", "cantidad": 0}
 
 
 def _armar_tabla(torneos, puestos_por_torneo, partidos, nombres):

@@ -1,0 +1,34 @@
+{% extends "historia/_wrapped.html" %}
+{% import "historia/_placas.html" as placas %}
+{% set titulo_wrapped = 'La historia completa' %}
+{% set url_cierre = url_for('historia.linea') ~ '#fecha-completa' %}
+{% set tonos = ['cian', 'negro', 'hueso', 'rojo'] %}
+
+{% block placas %}
+<section class="placa placa-rojo placa-activa">
+  <div class="placa-contenido">
+    <p class="placa-etiqueta">{{ completa.fecha_desde | fecha_larga }} — {{ completa.fecha_hasta | fecha_larga }}</p>
+    <h1 class="placa-titulo">La historia completa</h1>
+    <dl class="placa-datos placa-datos-portada">
+      <div><dt>Fechas</dt><dd>{{ completa.cantidad_torneos }}</dd></div>
+      <div><dt>Partidos</dt><dd>{{ completa.cantidad_partidos }}</dd></div>
+      <div><dt>Jugadores</dt><dd>{{ completa.cantidad_jugadores }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+{% for c in completa.curiosidades %}{{ placas.curiosidad(c, tonos[loop.index0 % 4]) }}{% endfor %}
+
+{{ placas.ranking(completa.ranking, 'La tabla final') }}
+
+<section class="placa placa-rojo">
+  <div class="placa-contenido">
+    <p class="placa-etiqueta">Los que la hicieron</p>
+    <p class="placa-texto">{{ completa.cantidad_jugadores }} jugadores escribieron esta historia.</p>
+    {{ placas.jugadores(completa.jugadores) }}
+    <div class="placa-acciones">
+      <a class="btn btn-hueso" href="{{ url_cierre }}">Volver a la línea de tiempo</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% import "historia/_placas.html" as placas %}
+{% set url_volver = url_for('inicio.inicio') %}
+{% block title %}La historia · {{ nombre_club }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Fecha por fecha</p>
+    <h1 class="display-title">La historia</h1>
+  </div>
+  {% if historia.completa %}
+  <div class="page-head-acciones">
+    <a class="btn btn-stamp" href="{{ url_for('historia.completa') }}">Ver el resumen</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if historia.fechas %}
+{# En orden cronológico: se lee de arriba hacia abajo, como una historia, y
+   el resumen de todo queda al final. #}
+<ol class="linea-tiempo">
+  {% for f in historia.fechas %}
+  <li class="linea-tiempo-fecha" id="fecha-{{ f.torneo_id }}">
+    <a class="linea-tiempo-tarjeta" href="{{ url_for('historia.detalle', torneo_id=f.torneo_id) }}">
+      <p class="eyebrow">{{ f.fecha | fecha_larga }}</p>
+      <h2 class="linea-tiempo-nombre">{{ f.nombre }}</h2>
+      {% if f.titular %}<p class="linea-tiempo-titular">{{ f.titular }}</p>{% endif %}
+      <div class="linea-tiempo-pie">
+        <div class="linea-tiempo-campeones">
+          {% for j in f.campeones %}
+          <span class="linea-tiempo-campeon">{{ placas.icono(j) }}<span>🥇 {{ j.nombre }}</span></span>
+          {% endfor %}
+        </div>
+        <p class="ticket-fecha">{{ f.modo | nombre_modo }} · {{ f.cantidad_jugadores }} jugadores · {{ f.cantidad_partidos }} partidos</p>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+  {% if historia.completa %}
+  <li class="linea-tiempo-fecha linea-tiempo-cierre" id="fecha-completa">
+    <a class="linea-tiempo-tarjeta" href="{{ url_for('historia.completa') }}">
+      <h2 class="linea-tiempo-nombre">La historia completa</h2>
+      <p class="linea-tiempo-titular">{{ historia.completa.cantidad_torneos }} fechas, {{ historia.completa.cantidad_partidos }} partidos y {{ historia.completa.cantidad_jugadores }} jugadores, en un solo resumen</p>
+    </a>
+  </li>
+  {% endif %}
+</ol>
+{% else %}
+<div class="empty-state">
+  <p class="empty-title">Todavía no hay historia</p>
+  <p class="empty-body">Cuando termine el primer torneo, su resumen aparece acá.</p>
+</div>
+{% endif %}
+{% endblock %}

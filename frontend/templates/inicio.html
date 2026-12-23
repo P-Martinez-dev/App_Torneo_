@@ -69,6 +69,12 @@
   </a>
   {% endif %}
 
+  {% if generales.mostrar_tile_historia %}
+  <a href="{{ url_for('historia.linea') }}" class="menu-tile">
+    <span class="menu-tile-titulo">La historia</span>
+  </a>
+  {% endif %}
+
   {% if es_admin() %}
   <a href="{{ url_for('configuracion.index') }}" class="menu-tile">
     <span class="menu-tile-titulo">Configuración</span>

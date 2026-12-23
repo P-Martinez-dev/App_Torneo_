@@ -1,3 +1,5 @@
+from datetime import date
+
 import requests
 from flask import Flask, request, render_template, g, flash, url_for
 from flask_wtf.csrf import CSRFProtect
@@ -11,6 +13,7 @@ from routes.configuracion_routes import configuracion_bp
 from routes.peleador_routes import peleador_frontend_bp
 from routes.admin_routes import admin_bp
 from routes.enfrentamiento_routes import enfrentamiento_bp
+from routes.historia_routes import historia_bp
 from auth import es_admin
 from markdown_simple import markdown_a_html
 from services import torneo_service
@@ -29,6 +32,7 @@ def create_app():
     app.register_blueprint(peleador_frontend_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(enfrentamiento_bp)
+    app.register_blueprint(historia_bp)
 
     # Estado del warmup, cacheado en memoria: una vez que terminó, no se
     # vuelve a preguntar. Ojo: en Render los dos servicios se duermen por
@@ -168,6 +172,19 @@ def create_app():
         return NOMBRES_VISIBLES.get(valor, valor.replace("_", " "))
 
     app.jinja_env.filters["nombre_modo"] = nombre_modo
+
+    MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+             "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+    def fecha_larga(valor):
+        """"2025-06-21" -> "21 de junio de 2025". Los meses van escritos acá
+        y no con strftime, que depende del idioma instalado en el servidor."""
+        if not valor:
+            return ""
+        fecha = date.fromisoformat(valor)
+        return f"{fecha.day} de {MESES[fecha.month - 1]} de {fecha.year}"
+
+    app.jinja_env.filters["fecha_larga"] = fecha_larga
 
     app.jinja_env.globals["es_admin"] = es_admin
     app.jinja_env.filters["markdown"] = markdown_a_html

@@ -1,0 +1,61 @@
+{# Piezas del wrapped, compartidas por el de una fecha y el de toda la
+   historia. Cada placa es una <section class="placa">; el paso de una a
+   otra lo maneja historia_wrapped.js. Sin JS se ven todas, una debajo de
+   la otra. #}
+
+{% macro icono(jugador) -%}
+{% if jugador.imagen_icono %}
+<img class="placa-icono" src="{{ imagen_url(jugador.imagen_icono) }}" alt="">
+{%- else %}
+<span class="placa-icono placa-icono-placeholder" aria-hidden="true">{{ jugador.nombre[0] | upper }}</span>
+{%- endif %}
+{%- endmacro %}
+
+{% macro jugadores(lista) %}
+{% if lista %}
+<ul class="placa-jugadores {{ 'placa-jugadores-muchos' if lista | length > 4 }}">
+  {% for j in lista %}<li>{{ icono(j) }}<span>{{ j.nombre }}</span></li>{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{# El tamaño del dato depende de su largo: "8-0" ocupa toda la pantalla,
+   "HAPPY CHAOS" tiene que entrar en un celular. #}
+{% macro curiosidad(c, tono) %}
+{% set largo = c.destacado | length %}
+<section class="placa placa-{{ tono }}">
+  <div class="placa-contenido">
+    <p class="placa-etiqueta">{{ c.etiqueta }}</p>
+    <p class="placa-destacado {{ 'placa-destacado-corto' if largo <= 3 else ('placa-destacado-largo' if largo > 8) }}">{{ c.destacado }}</p>
+    <p class="placa-texto">{{ c.texto }}</p>
+    {{ jugadores(c.jugadores) }}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro ranking(filas, etiqueta) %}
+{% if filas %}
+<section class="placa placa-negro">
+  <div class="placa-contenido">
+    <p class="placa-etiqueta">{{ etiqueta }}</p>
+    <h2 class="placa-titulo">Ranking general</h2>
+    <ol class="placa-ranking">
+      {% for f in filas %}
+      <li class="{{ 'placa-ranking-lider' if f.puesto == 1 }}">
+        <span class="placa-ranking-puesto">{{ f.puesto }}</span>
+        <span class="placa-ranking-nombre">{{ f.nombre }}</span>
+        {% if f.movimiento and f.movimiento.tipo == 'subio' %}
+        <span class="placa-ranking-movimiento diferencia-a-favor">▲{{ f.movimiento.cantidad }}</span>
+        {% elif f.movimiento and f.movimiento.tipo == 'bajo' %}
+        <span class="placa-ranking-movimiento diferencia-en-contra">▼{{ f.movimiento.cantidad }}</span>
+        {% elif f.movimiento and f.movimiento.tipo == 'nuevo' %}
+        <span class="placa-ranking-movimiento diferencia-pareja">nuevo</span>
+        {% endif %}
+        <span class="placa-ranking-puntos">{{ f.puntos }} pts</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+{% endmacro %}

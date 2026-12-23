@@ -1,0 +1,34 @@
+{# Esqueleto del wrapped: la pantalla completa, la barra de progreso y los
+   controles. Cada plantilla que lo extiende declara, con {% set %} a nivel
+   de plantilla, titulo_wrapped (el texto de arriba) y url_cierre (adónde
+   lleva la cruz), y pone sus placas en el bloque 'placas'. #}
+{% extends "base.html" %}
+
+{% block title %}{{ titulo_wrapped }} · {{ nombre_club }}{% endblock %}
+
+{% block content %}
+<div class="wrapped" id="wrapped" data-url-cierre="{{ url_cierre }}">
+  {# Acá y no en el .js del final: si no, por un instante se verían todas
+     las placas apiladas antes de pasar a pantalla completa. #}
+  <script>document.getElementById("wrapped").classList.add("wrapped-activo");</script>
+  <div class="wrapped-cabecera">
+    <div class="wrapped-progreso" id="wrapped-progreso" aria-hidden="true"></div>
+    <div class="wrapped-barra">
+      <span>{{ titulo_wrapped }}</span>
+      <a class="wrapped-cerrar" href="{{ url_cierre }}" aria-label="Cerrar">✕</a>
+    </div>
+  </div>
+  <div class="wrapped-placas" id="wrapped-placas" aria-live="polite">
+    {% block placas %}{% endblock %}
+  </div>
+  <div class="wrapped-controles">
+    <button type="button" class="wrapped-flecha wrapped-flecha-izq" id="wrapped-anterior" aria-label="Anterior"></button>
+    <span class="wrapped-contador" id="wrapped-contador"></span>
+    <button type="button" class="wrapped-flecha wrapped-flecha-der" id="wrapped-siguiente" aria-label="Siguiente"></button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/historia_wrapped.js') }}"></script>
+{% endblock %}

@@ -67,6 +67,33 @@ REGISTRO = [
     {"clave": "generales.top_apariciones_podio", "etiqueta": "Más apariciones en podio", "categoria": "Generales"},
     {"clave": "generales.top_resultados_sorpresivos", "etiqueta": "Resultados más sorpresivos", "categoria": "Generales"},
     {"clave": "generales.distancia_rating_primero_ultimo", "etiqueta": "Distancia de rating (1° a último)", "categoria": "Generales"},
+
+    # --- La historia (placas del wrapped) ---
+    {"clave": "historia.fundadores", "etiqueta": "Quiénes estuvieron en la primera fecha", "categoria": "Historia"},
+    {"clave": "historia.debuts", "etiqueta": "Debuts", "categoria": "Historia"},
+    {"clave": "historia.asistencia", "etiqueta": "Fecha con más o menos jugadores", "categoria": "Historia"},
+    {"clave": "historia.peleador_mas_usado", "etiqueta": "Peleador más usado", "categoria": "Historia"},
+    {"clave": "historia.definicion_de_rounds", "etiqueta": "Barridas o partidos al tercer round", "categoria": "Historia"},
+    {"clave": "historia.cruce_repetido", "etiqueta": "Cruce repetido", "categoria": "Historia"},
+    {"clave": "historia.racha_en_cancha", "etiqueta": "Racha en cancha (rey de la cancha)", "categoria": "Historia"},
+    {"clave": "historia.sorpresa", "etiqueta": "Resultado más sorpresivo", "categoria": "Historia"},
+    {"clave": "historia.titulo_compartido", "etiqueta": "Título compartido", "categoria": "Historia"},
+    {"clave": "historia.campeon_sin_derrotas", "etiqueta": "Campeón sin derrotas", "categoria": "Historia"},
+    {"clave": "historia.nunca_se_cruzaron", "etiqueta": "Primero y segundo que no se cruzaron", "categoria": "Historia"},
+    {"clave": "historia.campeon_debutante", "etiqueta": "Título en el debut", "categoria": "Historia"},
+    {"clave": "historia.titulos_seguidos", "etiqueta": "Títulos seguidos", "categoria": "Historia"},
+    {"clave": "historia.suma_titulos", "etiqueta": "Suma de títulos", "categoria": "Historia"},
+    {"clave": "historia.campeon_con_menos_victorias", "etiqueta": "Campeón con menos victorias que otro", "categoria": "Historia"},
+    {"clave": "historia.empate_multiple", "etiqueta": "Empate múltiple en el podio", "categoria": "Historia"},
+    {"clave": "historia.cambio_de_lider", "etiqueta": "Cambio de líder del ranking", "categoria": "Historia"},
+    {"clave": "historia.mayor_subida", "etiqueta": "Mayor subida en el ranking", "categoria": "Historia"},
+    {"clave": "historia.completa_presencia", "etiqueta": "Toda la historia: presencia", "categoria": "Historia"},
+    {"clave": "historia.completa_peleador", "etiqueta": "Toda la historia: peleador más usado", "categoria": "Historia"},
+    {"clave": "historia.completa_clasico", "etiqueta": "Toda la historia: cruce más jugado", "categoria": "Historia"},
+    {"clave": "historia.completa_sorpresa", "etiqueta": "Toda la historia: resultado más sorpresivo", "categoria": "Historia"},
+    {"clave": "historia.completa_racha", "etiqueta": "Toda la historia: racha más larga", "categoria": "Historia"},
+    {"clave": "historia.completa_podios", "etiqueta": "Toda la historia: más podios", "categoria": "Historia"},
+    {"clave": "historia.completa_titulos", "etiqueta": "Toda la historia: más títulos", "categoria": "Historia"},
 ]
 
 
