@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from services import admin_service
-from auth import requiere_admin, es_admin
+from auth import requiere_admin, es_admin, es_destino_interno
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -17,7 +17,7 @@ def login():
         admin = admin_service.verificar_credenciales(request.form.get("usuario"), request.form.get("password"))
         session["admin_usuario"] = admin["usuario"]
         siguiente = request.args.get("siguiente")
-        return redirect(siguiente or url_for("inicio.inicio"))
+        return redirect(siguiente if es_destino_interno(siguiente) else url_for("inicio.inicio"))
     except admin_service.CredencialesInvalidasError as e:
         return render_template("admin/login.html", error=str(e))
 
