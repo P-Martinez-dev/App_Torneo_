@@ -194,6 +194,7 @@ def _peleador(datos):
     return hd.placa(
         "Tu peleador", datos["peleadores"][ids[0]].nombre,
         f"Lo elegiste en {veces} de los {total} partidos que tienen el peleador cargado.", prioridad=78,
+        peleador=hd.ficha_peleador(datos, ids[0]),
     )
 
 

@@ -9,7 +9,7 @@
   <div class="placa-contenido">
     <p class="placa-etiqueta">Tu historia</p>
     {% if wrapped.jugador.imagen_vertical %}
-    <img class="podio-vertical" src="{{ imagen_url(wrapped.jugador.imagen_vertical) }}" alt="">
+    <img class="placa-retrato" src="{{ imagen_url(wrapped.jugador.imagen_vertical) }}" alt="">
     {% endif %}
     <h1 class="placa-titulo">{{ wrapped.jugador.nombre }}</h1>
     <p class="placa-texto">

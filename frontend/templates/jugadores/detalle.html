@@ -24,7 +24,7 @@
     {# Sin partidos jugados no hay wrapped. Si el resumen está oculto (none)
        no se puede saber: se muestra igual, y la ruta avisa si no hay nada. #}
     {% if estadisticas.resumen_general is none or estadisticas.resumen_general.partidos_jugados %}
-    <a class="btn btn-stamp" href="{{ url_for('historia.jugador', jugador_id=jugador.id) }}">Ver su wrapped</a>
+    <a class="btn btn-wrapped" href="{{ url_for('historia.jugador', jugador_id=jugador.id) }}">Ver su wrapped</a>
     {% endif %}
     {% if es_admin() %}<a class="btn btn-ghost" href="{{ url_for('jugador.editar', jugador_id=jugador.id) }}">Modificar</a>{% endif %}
   </div>

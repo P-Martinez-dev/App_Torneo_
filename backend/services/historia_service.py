@@ -124,7 +124,7 @@ def _peleador_mas_usado(datos):
     nombre = datos["peleadores"][ids[0]].nombre
     return hd.placa(
         "El peleador de la fecha", nombre, f"Apareció {veces} veces, más que cualquier otro.",
-        titular=f"{nombre}, el peleador más elegido", prioridad=65,
+        titular=f"{nombre}, el peleador más elegido", prioridad=65, peleador=hd.ficha_peleador(datos, ids[0]),
     )
 
 
@@ -385,6 +385,7 @@ def _historia_peleador(datos):
     return hd.placa(
         "El favorito del grupo", datos["peleadores"][ids[0]].nombre,
         f"Es el peleador más usado: apareció {veces} veces en los partidos que lo tienen cargado.",
+        peleador=hd.ficha_peleador(datos, ids[0]),
     )
 
 

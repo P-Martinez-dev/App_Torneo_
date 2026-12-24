@@ -37,9 +37,43 @@
     <p class="placa-etiqueta">{{ c.etiqueta }}</p>
     <p class="placa-destacado {{ 'placa-destacado-corto' if largo <= 3 else ('placa-destacado-largo' if largo > 8) }}">{{ c.destacado }}</p>
     <p class="placa-texto">{{ c.texto }}</p>
+    {% if c.peleador and c.peleador.imagen_icono %}
+    {# Sin el nombre abajo, a diferencia de los jugadores: ya es el dato grande. #}
+    <img class="placa-icono placa-peleador" src="{{ imagen_url(c.peleador.imagen_icono) }}" alt="">
+    {% endif %}
     {{ jugadores(c.jugadores) }}
   </div>
 </section>
+{% endmacro %}
+
+{# Podio de Juegos Olímpicos: el oro al medio, la plata a la izquierda y el
+   bronce a la derecha. En el HTML van en orden (1, 2, 3), que es como lo lee
+   un lector de pantalla; la columna de cada uno la pone el CSS. Con un
+   empate, la columna muestra los íconos de todos en vez de un retrato. #}
+{% macro podio(puestos) %}
+<ol class="podio">
+  {% for p in puestos %}
+  <li class="podio-columna podio-columna-{{ p.puesto }}">
+    {% if p.jugadores | length == 1 %}
+    {% set j = p.jugadores[0] %}
+    {% if j.imagen_vertical %}
+    <img class="podio-retrato" src="{{ imagen_url(j.imagen_vertical) }}" alt="">
+    {% else %}
+    {{ icono(j) }}
+    {% endif %}
+    <span class="podio-nombre">{{ j.nombre }}</span>
+    {% else %}
+    <ul class="podio-empate">
+      {% for j in p.jugadores %}<li>{{ icono(j) }}<span>{{ j.nombre }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <div class="podio-escalon">
+      <span class="podio-medalla" aria-hidden="true">{{ {1: '🥇', 2: '🥈', 3: '🥉'}[p.puesto] }}</span>
+      <span class="podio-puesto">{{ p.puesto }}°</span>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
 {% endmacro %}
 
 {% macro ranking(filas, etiqueta) %}

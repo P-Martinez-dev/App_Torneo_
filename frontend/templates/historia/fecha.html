@@ -30,24 +30,10 @@
 {% for c in antes %}{{ placas.curiosidad(c, tonos[loop.index0 % 3]) }}{% endfor %}
 
 {% if fecha.podio %}
-{% set primeros = fecha.podio[0].jugadores %}
 <section class="placa placa-negro">
   <div class="placa-contenido">
-    <p class="placa-etiqueta">El podio</p>
-    {# Con un solo campeón y su imagen cargada, va grande; si no, el ícono. #}
-    {% if primeros | length == 1 and primeros[0].imagen_vertical %}
-    <img class="podio-vertical" src="{{ imagen_url(primeros[0].imagen_vertical) }}" alt="">
-    <h2 class="placa-titulo">{{ primeros[0].nombre }}</h2>
-    {% else %}
-    {% for j in primeros %}
-    <div class="podio-primero">{{ placas.icono(j) }}<h2 class="placa-titulo">{{ j.nombre }}</h2></div>
-    {% endfor %}
-    {% endif %}
-    <ul class="podio-resto">
-      {% for p in fecha.podio[1:] %}
-      <li><span class="podio-puesto">{{ p.puesto }}°</span><span>{{ p.jugadores | map(attribute='nombre') | join(', ') }}</span></li>
-      {% endfor %}
-    </ul>
+    <h2 class="placa-etiqueta">El podio</h2>
+    {{ placas.podio(fecha.podio) }}
   </div>
 </section>
 {% endif %}

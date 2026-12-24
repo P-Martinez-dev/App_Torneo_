@@ -19,13 +19,20 @@
 {% if torneos %}
 <div class="torneo-card-lista" id="torneos-lista">
   {% for t in torneos %}
-  <a href="{{ url_for('torneo.detalle', torneo_id=t.id) }}" class="torneo-card" data-nombre="{{ t.nombre | lower }}">
+  {# Dos links en la misma tarjeta: el del torneo se estira y la cubre
+     entera (ver .torneo-card-link), y el del wrapped queda por encima. #}
+  <div class="torneo-card" data-nombre="{{ t.nombre | lower }}">
     <div>
       <p class="eyebrow">{{ t.modo | nombre_modo }} · {{ t.fecha }}</p>
-      <p class="torneo-card-nombre">{{ t.nombre }}</p>
+      <p class="torneo-card-nombre"><a class="torneo-card-link" href="{{ url_for('torneo.detalle', torneo_id=t.id) }}">{{ t.nombre }}</a></p>
     </div>
-    <span class="ticket-estado estado-{{ t.estado }}"><span class="estado-dot"></span>{{ t.estado.replace('_', ' ') }}</span>
-  </a>
+    <div class="torneo-card-lado">
+      <span class="ticket-estado estado-{{ t.estado }}"><span class="estado-dot"></span>{{ t.estado.replace('_', ' ') }}</span>
+      {% if t.estado == 'finalizado' %}
+      <a class="btn btn-wrapped btn-chico" href="{{ url_for('historia.detalle', torneo_id=t.id) }}" aria-label="Wrapped de {{ t.nombre }}">Wrapped</a>
+      {% endif %}
+    </div>
+  </div>
   {% endfor %}
 </div>
 <p class="empty-body" id="buscador-sin-resultados" hidden>Ningún torneo coincide con la búsqueda.</p>

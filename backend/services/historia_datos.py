@@ -108,13 +108,15 @@ def elegir_curiosidades(datos, funciones, maximo=None):
 # Ayudas
 # =========================================================
 
-def placa(etiqueta, destacado, texto, titular=None, prioridad=0, jugadores=(), revela_podio=False):
+def placa(
+    etiqueta, destacado, texto, titular=None, prioridad=0, jugadores=(), peleador=None, revela_podio=False,
+):
     """revela_podio: la placa cuenta quién salió campeón (o algo parecido),
     así que se muestra después del podio y no antes."""
     return {
         "etiqueta": etiqueta, "destacado": str(destacado), "texto": texto,
         "titular": titular or texto.rstrip("."), "prioridad": prioridad,
-        "jugadores": list(jugadores), "revela_podio": revela_podio,
+        "jugadores": list(jugadores), "peleador": peleador, "revela_podio": revela_podio,
     }
 
 
@@ -134,6 +136,11 @@ def fichas(datos, jugadores_ids):
             "imagen_vertical": jugador.imagen_vertical_path if jugador else None,
         })
     return fichas
+
+
+def ficha_peleador(datos, peleador_id):
+    peleador = datos["peleadores"][peleador_id]
+    return {"id": peleador.id, "nombre": peleador.nombre, "imagen_icono": peleador.imagen_icono_path}
 
 
 def con_puesto(puestos, puesto):
