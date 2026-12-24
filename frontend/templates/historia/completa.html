@@ -24,8 +24,8 @@
 <section class="placa placa-rojo">
   <div class="placa-contenido">
     <p class="placa-etiqueta">Los que la hicieron</p>
-    <p class="placa-texto">{{ completa.cantidad_jugadores }} jugadores escribieron esta historia.</p>
-    {{ placas.jugadores(completa.jugadores) }}
+    <p class="placa-texto">{{ completa.cantidad_jugadores }} jugadores escribieron esta historia. Tocá una cara para ver su wrapped.</p>
+    {{ placas.jugadores(completa.jugadores, con_link=True) }}
     <div class="placa-acciones">
       <a class="btn btn-hueso" href="{{ url_cierre }}">Volver a la línea de tiempo</a>
     </div>

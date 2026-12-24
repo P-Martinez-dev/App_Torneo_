@@ -1923,6 +1923,10 @@ a.llaves-campeon:hover { box-shadow: 0 4px 16px rgba(227, 30, 36, 0.35); }
   font-size: 13px;
   font-weight: 500;
 }
+/* Con link, el <a> ocupa todo el <li> y acomoda igual la cara y el nombre. */
+.placa-jugadores a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; }
+.placa-jugadores a:hover span:last-child,
+.placa-jugadores a:focus-visible span:last-child { text-decoration: underline; }
 .placa-jugadores-muchos { gap: 14px 10px; }
 .placa-jugadores-muchos li { width: 58px; font-size: 11px; }
 .placa-jugadores-muchos .placa-icono { width: 48px; height: 48px; font-size: 24px; }
@@ -1983,6 +1987,13 @@ a.llaves-campeon:hover { box-shadow: 0 4px 16px rgba(227, 30, 36, 0.35); }
 .btn-hueso { background: var(--ink); color: var(--paper); }
 .btn-hueso:hover { background: var(--card); color: var(--ink); }
 .placa-rojo .btn-ghost:hover { background: rgba(0, 0, 0, 0.25); }
+/* El recorrido usa la lista del ranking, con el puesto a la derecha. */
+.placa-recorrido li { font-size: 22px; padding: 9px 0; }
+.placa-recorrido-puesto { margin-left: auto; white-space: nowrap; }
+.placa-recorrido-primero .placa-recorrido-puesto { color: var(--stamp); }
+.placa-recorrido-ausente { color: var(--graphite); }
+.placa-recorrido-ausente .placa-recorrido-puesto { font-family: var(--font-mono); font-size: 13px; font-weight: 400; }
+
 .placa-acciones { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 32px; }
 
 /* Con JS: pantalla completa y de a una placa. Sin JS nada de esto aplica y

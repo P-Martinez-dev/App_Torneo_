@@ -11,10 +11,19 @@
 {%- endif %}
 {%- endmacro %}
 
-{% macro jugadores(lista) %}
+{# con_link: cada cara lleva al wrapped de esa persona. #}
+{% macro jugadores(lista, con_link=False) %}
 {% if lista %}
 <ul class="placa-jugadores {{ 'placa-jugadores-muchos' if lista | length > 4 }}">
-  {% for j in lista %}<li>{{ icono(j) }}<span>{{ j.nombre }}</span></li>{% endfor %}
+  {% for j in lista %}
+  <li>
+    {% if con_link %}
+    <a href="{{ url_for('historia.jugador', jugador_id=j.id) }}">{{ icono(j) }}<span>{{ j.nombre }}</span></a>
+    {% else %}
+    {{ icono(j) }}<span>{{ j.nombre }}</span>
+    {% endif %}
+  </li>
+  {% endfor %}
 </ul>
 {% endif %}
 {% endmacro %}

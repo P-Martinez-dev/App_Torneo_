@@ -94,6 +94,20 @@ REGISTRO = [
     {"clave": "historia.completa_racha", "etiqueta": "Toda la historia: racha más larga", "categoria": "Historia"},
     {"clave": "historia.completa_podios", "etiqueta": "Toda la historia: más podios", "categoria": "Historia"},
     {"clave": "historia.completa_titulos", "etiqueta": "Toda la historia: más títulos", "categoria": "Historia"},
+    {"clave": "historia.jugador_debut", "etiqueta": "Por jugador: Debut", "categoria": "Historia"},
+    {"clave": "historia.jugador_asistencia_perfecta", "etiqueta": "Por jugador: Asistencia perfecta", "categoria": "Historia"},
+    {"clave": "historia.jugador_rivales_distintos", "etiqueta": "Por jugador: Cantidad de rivales", "categoria": "Historia"},
+    {"clave": "historia.jugador_peleador", "etiqueta": "Por jugador: Peleador más usado", "categoria": "Historia"},
+    {"clave": "historia.jugador_rival_frecuente", "etiqueta": "Por jugador: Rival más frecuente", "categoria": "Historia"},
+    {"clave": "historia.jugador_mano_a_mano", "etiqueta": "Por jugador: Historial empatado", "categoria": "Historia"},
+    {"clave": "historia.jugador_cliente", "etiqueta": "Por jugador: Mejor historial", "categoria": "Historia"},
+    {"clave": "historia.jugador_pesadilla", "etiqueta": "Por jugador: Peor historial", "categoria": "Historia"},
+    {"clave": "historia.jugador_racha", "etiqueta": "Por jugador: Mejor racha", "categoria": "Historia"},
+    {"clave": "historia.jugador_batacazo", "etiqueta": "Por jugador: Victoria menos probable", "categoria": "Historia"},
+    {"clave": "historia.jugador_unica_persona", "etiqueta": "Por jugador: Única persona que le gana a alguien", "categoria": "Historia"},
+    {"clave": "historia.jugador_nadie_a_favor", "etiqueta": "Por jugador: Nadie tiene el historial a favor", "categoria": "Historia"},
+    {"clave": "historia.jugador_podios", "etiqueta": "Por jugador: Récord de podios", "categoria": "Historia"},
+    {"clave": "historia.jugador_mejor_fecha", "etiqueta": "Por jugador: Títulos o mejor puesto", "categoria": "Historia"},
 ]
 
 

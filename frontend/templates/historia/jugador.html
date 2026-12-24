@@ -1,0 +1,75 @@
+{% extends "historia/_wrapped.html" %}
+{% import "historia/_placas.html" as placas %}
+{% set titulo_wrapped = 'El wrapped de ' ~ wrapped.jugador.nombre %}
+{% set url_cierre = url_for('jugador.detalle', jugador_id=wrapped.jugador.id) %}
+{% set tonos = ['cian', 'rojo', 'hueso'] %}
+
+{% block placas %}
+<section class="placa placa-rojo placa-activa">
+  <div class="placa-contenido">
+    <p class="placa-etiqueta">Tu historia</p>
+    {% if wrapped.jugador.imagen_vertical %}
+    <img class="podio-vertical" src="{{ imagen_url(wrapped.jugador.imagen_vertical) }}" alt="">
+    {% endif %}
+    <h1 class="placa-titulo">{{ wrapped.jugador.nombre }}</h1>
+    <p class="placa-texto">
+      {% if wrapped.cantidad_fechas == 1 %}Una fecha, el {{ wrapped.fecha_debut | fecha_larga }}
+      {% else %}{{ wrapped.cantidad_fechas }} fechas, desde el {{ wrapped.fecha_debut | fecha_larga }}{% endif %}
+    </p>
+  </div>
+</section>
+
+{# A quien no ganó ningún partido se le cuenta cuánto jugó, no el 0%. #}
+{% if wrapped.cantidad_partidos %}
+<section class="placa placa-negro">
+  <div class="placa-contenido">
+    <p class="placa-etiqueta">Tus números</p>
+    {% if wrapped.ganados %}
+    <p class="placa-destacado">{{ wrapped.ganados }}-{{ wrapped.perdidos }}</p>
+    <p class="placa-texto">Ganaste {{ wrapped.ganados }} de {{ wrapped.cantidad_partidos }} partidos: el {{ (wrapped.ganados / wrapped.cantidad_partidos * 100) | round | int }}%.</p>
+    {% else %}
+    <p class="placa-destacado placa-destacado-corto">{{ wrapped.cantidad_partidos }}</p>
+    <p class="placa-texto">Son los partidos que jugaste.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% for c in wrapped.curiosidades %}{{ placas.curiosidad(c, tonos[loop.index0 % 3]) }}{% endfor %}
+
+{# Con una sola fecha no hay recorrido para mostrar. #}
+{% if wrapped.cantidad_fechas > 1 %}
+<section class="placa placa-negro">
+  <div class="placa-contenido">
+    <p class="placa-etiqueta">Fecha por fecha</p>
+    <h2 class="placa-titulo">Tu recorrido</h2>
+    <ol class="placa-ranking placa-recorrido">
+      {% for r in wrapped.recorrido %}
+      <li class="{{ 'placa-recorrido-primero' if r.puesto == 1 else ('placa-recorrido-ausente' if r.puesto is none) }}">
+        <span>{{ r.nombre }}</span>
+        <span class="placa-recorrido-puesto">{{ r.puesto ~ '°' if r.puesto is not none else 'no jugaste' }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+<section class="placa placa-rojo">
+  <div class="placa-contenido">
+    {% if wrapped.ranking %}
+    <p class="placa-etiqueta">Tu lugar en el ranking general</p>
+    <p class="placa-destacado placa-destacado-corto">{{ wrapped.ranking.puesto }}°</p>
+    <p class="placa-texto">Con {{ wrapped.ranking.puntos }} punto{{ 's' if wrapped.ranking.puntos != 1 }}, entre {{ wrapped.cantidad_jugadores }} jugadores.</p>
+    {% else %}
+    <p class="placa-etiqueta">Parte de esto</p>
+    <p class="placa-destacado">1 de {{ wrapped.cantidad_jugadores }}</p>
+    <p class="placa-texto">Sos una de las {{ wrapped.cantidad_jugadores }} personas que hicieron esta historia.</p>
+    {% endif %}
+    <div class="placa-acciones">
+      <a class="btn btn-hueso" href="{{ url_cierre }}">Ver el perfil completo</a>
+      <a class="btn btn-ghost" href="{{ url_for('historia.linea') }}">Ir a La historia</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

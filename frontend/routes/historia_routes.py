@@ -31,3 +31,12 @@ def completa():
         flash("El resumen completo aparece cuando hay más de una fecha jugada.")
         return redirect(url_for("historia.linea"))
     return render_template("historia/completa.html", completa=historia["completa"])
+
+
+@historia_bp.route("/jugadores/<int:jugador_id>")
+def jugador(jugador_id):
+    wrapped = historia_service.obtener_wrapped_jugador(jugador_id)
+    if wrapped is None:
+        flash("Ese jugador todavía no tiene un wrapped: no existe o no jugó ningún torneo terminado.")
+        return redirect(url_for("jugador.grid"))
+    return render_template("historia/jugador.html", wrapped=wrapped)
