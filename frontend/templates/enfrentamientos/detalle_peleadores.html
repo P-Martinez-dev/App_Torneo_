@@ -1,0 +1,9 @@
+{% extends "enfrentamientos/_cara_a_cara.html" %}
+{% set url_volver = url_for('enfrentamiento.selector_peleadores') %}
+{% set a = enfrentamiento.peleador_a %}
+{% set b = enfrentamiento.peleador_b %}
+{% set url_a = url_for('peleador_frontend.detalle', peleador_id=a.id) %}
+{% set url_b = url_for('peleador_frontend.detalle', peleador_id=b.id) %}
+{% set url_invertir = url_for('enfrentamiento.detalle_peleadores', peleador_a_id=b.id, peleador_b_id=a.id) %}
+{% set campo_a, campo_b = 'jugador_a', 'jugador_b' %}
+{% set aclaracion = 'Solo cuentan partidos de torneos finalizados con los dos peleadores cargados. Repechaje y desempate no suman, igual que en el perfil de cada peleador.' %}

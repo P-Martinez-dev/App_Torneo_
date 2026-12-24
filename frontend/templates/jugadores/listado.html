@@ -8,7 +8,10 @@
     <p class="eyebrow">Jugadores</p>
     <h1 class="display-title">Roster</h1>
   </div>
-  <a class="btn btn-ghost" href="{{ url_for('jugador.rating') }}">Ver rating</a>
+  <div class="page-head-acciones">
+    <a class="btn btn-ghost" href="{{ url_for('jugador.rating') }}">Ver rating</a>
+    <a class="btn btn-stamp" href="{{ url_for('enfrentamiento.selector') }}">Enfrentamientos</a>
+  </div>
 </div>
 
 <input type="text" class="buscador" data-buscador="jugador-grid" data-buscador-vacio="buscador-sin-resultados" placeholder="Buscar jugador..." autocomplete="off">

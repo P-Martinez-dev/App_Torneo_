@@ -1383,6 +1383,8 @@ input[type="file"]::file-selector-button:hover {
   outline: 3px solid var(--stamp);
   outline-offset: 2px;
 }
+.jugador-tile-boton:disabled { opacity: 0.25; cursor: default; }
+.jugador-tile-boton:disabled:hover { transform: none; box-shadow: none; }
 .jugador-tile-seleccionado {
   border-color: var(--stamp);
   background: rgba(227, 30, 36, 0.14);

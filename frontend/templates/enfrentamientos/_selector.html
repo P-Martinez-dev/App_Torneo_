@@ -1,0 +1,48 @@
+{# Elegir dos fichas para ver su cara a cara: de jugadores o de peleadores.
+   Cada plantilla que lo extiende declara, con {% set %} a nivel de
+   plantilla: fichas, que ("jugador" o "peleador"), url_base y url_volver. #}
+{% extends "base.html" %}
+{% block title %}Enfrentamientos · {{ nombre_club }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Enfrentamientos</p>
+    <h1 class="display-title">Cara a cara</h1>
+  </div>
+</div>
+
+{% if fichas | length >= 2 %}
+<p class="selector-estado" id="selector-estado" aria-live="polite">Elegí el primer {{ que }}.</p>
+
+<input type="text" class="buscador" data-buscador="enfrentamiento-grid" data-buscador-vacio="buscador-sin-resultados" placeholder="Buscar {{ que }}..." autocomplete="off">
+
+{# Las fichas son botones y no links: elegir uno no navega, recién
+   al elegir el segundo se arma la URL <url base>/<a>/<b>.
+   data-rivales (opcional): contra quiénes ya jugó. Si está, al elegir el
+   primero se apagan los que nunca se cruzaron con él. #}
+<div class="jugador-grid" id="enfrentamiento-grid" data-url-base="{{ url_base }}" data-que="{{ que }}">
+  {% for f in fichas %}
+  <button type="button" class="jugador-tile jugador-tile-boton" data-id="{{ f.id }}" data-nombre="{{ f.nombre | lower }}" data-nombre-visible="{{ f.nombre }}" aria-pressed="false"{% if rivales is defined %} data-rivales="{{ rivales.get(f.id | string, []) | join(',') }}"{% endif %}>
+    {% if f.imagen_icono %}
+    <img class="jugador-icono" src="{{ imagen_url(f.imagen_icono) }}" alt="">
+    {% else %}
+    <span class="jugador-icono jugador-icono-placeholder">{{ f.nombre[0] | upper }}</span>
+    {% endif %}
+    <span class="jugador-tile-nombre">{{ f.nombre }}</span>
+  </button>
+  {% endfor %}
+</div>
+<p class="empty-body" id="buscador-sin-resultados" hidden>Ningún {{ que }} coincide con la búsqueda.</p>
+{% else %}
+<div class="empty-state">
+  <p class="empty-title">Faltan {{ que }}es</p>
+  <p class="empty-body">Hacen falta al menos dos {{ que }}es cargados para ver un enfrentamiento.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/buscador.js') }}"></script>
+<script src="{{ url_for('static', filename='js/selector_enfrentamiento.js') }}"></script>
+{% endblock %}

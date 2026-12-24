@@ -1,0 +1,159 @@
+{# El cara a cara, entre jugadores o entre peleadores. Cada plantilla que lo
+   extiende declara, con {% set %} a nivel de plantilla:
+     a, b                las fichas de los dos lados (id, nombre, imagen_icono)
+     url_a, url_b        adónde lleva cada ficha
+     url_invertir        el mismo cara a cara visto desde B
+     campo_a, campo_b    qué dato de cada partido va en la columna de cada lado
+     aclaracion          qué partidos cuentan, para cuando no hay ninguno #}
+{% extends "base.html" %}
+{% block title %}{{ a.nombre }} vs {{ b.nombre }} · {{ nombre_club }}{% endblock %}
+
+{% block content %}
+{% set r = enfrentamiento.resumen %}
+{% macro ficha_marcador(ficha, url) %}
+<a class="marcador-jugador" href="{{ url }}">
+  {% if ficha.imagen_icono %}
+  <img class="jugador-icono" src="{{ imagen_url(ficha.imagen_icono) }}" alt="">
+  {% else %}
+  <span class="jugador-icono jugador-icono-placeholder">{{ ficha.nombre[0] | upper }}</span>
+  {% endif %}
+  <span class="jugador-tile-nombre">{{ ficha.nombre }}</span>
+</a>
+{% endmacro %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Enfrentamiento</p>
+    <h1 class="display-title">{{ a.nombre }} vs {{ b.nombre }}</h1>
+  </div>
+  <div class="page-head-acciones">
+    <a class="btn btn-ghost" href="{{ url_invertir }}">Invertir</a>
+  </div>
+</div>
+
+<div class="marcador">
+  {{ ficha_marcador(a, url_a) }}
+  <div class="marcador-centro">
+    <p class="marcador-resultado">
+      <span class="{{ 'marcador-lider' if r.ganados_a > r.ganados_b }}">{{ r.ganados_a }}</span>
+      <span class="marcador-separador">–</span>
+      <span class="{{ 'marcador-lider' if r.ganados_b > r.ganados_a }}">{{ r.ganados_b }}</span>
+    </p>
+    <p class="marcador-nota">{{ r.partidos_jugados }} partido{{ 's' if r.partidos_jugados != 1 else '' }}</p>
+  </div>
+  {{ ficha_marcador(b, url_b) }}
+</div>
+
+{% set ev = enfrentamiento.evolucion or [] %}
+{% if ev | length >= 2 %}
+{# Gráfico de evolución: victorias ACUMULADAS de cada uno (eje vertical)
+   después de cada partido entre ellos (eje horizontal, en orden
+   cronológico). Cada tramo va del acumulado del partido anterior al del
+   partido actual: sube en diagonal si ese partido lo ganó, queda plano si
+   no.
+   SVG armado acá mismo, sin librerías; el detalle al pasar el mouse lo
+   agrega grafico_evolucion.js. El historial de abajo es la misma
+   información en forma de tabla. #}
+{% set G_ANCHO, G_ALTO = 720, 280 %}
+{% set M_IZQ, M_DER, M_ARR, M_ABA = 44, 118, 14, 40 %}
+{% set ancho = G_ANCHO - M_IZQ - M_DER %}
+{% set alto = G_ALTO - M_ARR - M_ABA %}
+{% set n = ev | length %}
+{% set fin_a, fin_b = ev[-1].acumulado_a, ev[-1].acumulado_b %}
+{% set maximo = [fin_a, fin_b, 1] | max %}
+{% set paso = 1 if maximo <= 6 else (2 if maximo <= 12 else (5 if maximo <= 30 else 10)) %}
+{% set tope = ((maximo + paso - 1) // paso) * paso %}
+{% macro gx(i) %}{{ '%.1f' % (M_IZQ + ancho * i / n) }}{% endmacro %}
+{% macro gy(v) %}{{ '%.1f' % (M_ARR + alto - alto * v / tope) }}{% endmacro %}
+{% macro linea(campo) -%}
+M{{ gx(0) }},{{ gy(0) }}{% for pt in ev %} L{{ gx(loop.index) }},{{ gy(pt[campo]) }}{% endfor %}
+{%- endmacro %}
+{% set cada = 1 if n <= 12 else ((n + 11) // 12) %}
+{# Las etiquetas al final de cada línea solo si no se pisan: si las dos
+   terminan muy cerca, alcanza con la leyenda y el detalle del mouse. #}
+{% set etiquetas_separadas = ((fin_a - fin_b) | abs) * alto / tope >= 16 %}
+<section class="detalle-seccion grafico-evolucion">
+  <h2 class="ticket-nombre">Evolución</h2>
+  <div class="grafico-leyenda">
+    <span class="grafico-clave"><span class="grafico-clave-linea grafico-serie-a"></span>{{ a.nombre }}</span>
+    <span class="grafico-clave"><span class="grafico-clave-linea grafico-serie-b"></span>{{ b.nombre }}</span>
+  </div>
+  <div class="grafico-contenedor" id="grafico-evolucion">
+    <svg viewBox="0 0 {{ G_ANCHO }} {{ G_ALTO }}" class="grafico-svg" role="img"
+         aria-label="Victorias acumuladas: {{ a.nombre }} {{ fin_a }}, {{ b.nombre }} {{ fin_b }}, en {{ n }} partidos">
+      {% for v in range(0, tope + 1, paso) %}
+      <line class="grafico-grilla" x1="{{ M_IZQ }}" x2="{{ G_ANCHO - M_DER }}" y1="{{ gy(v) }}" y2="{{ gy(v) }}"/>
+      <text class="grafico-eje-texto" x="{{ M_IZQ - 10 }}" y="{{ gy(v) }}" text-anchor="end" dominant-baseline="middle">{{ v }}</text>
+      {% endfor %}
+      {# Números del eje: el primero, el último, y cada 'cada' partidos,
+         salteando los que quedan pegados al primero o al último. #}
+      {% for pt in ev %}{% if loop.index == 1 or loop.index == n or (loop.index % cada == 0 and loop.index - 1 >= cada and n - loop.index >= cada) %}
+      <text class="grafico-eje-texto" x="{{ gx(loop.index) }}" y="{{ G_ALTO - M_ABA + 18 }}" text-anchor="middle">{{ loop.index }}</text>
+      {% endif %}{% endfor %}
+      <text class="grafico-eje-titulo" x="{{ M_IZQ + ancho / 2 }}" y="{{ G_ALTO - 4 }}" text-anchor="middle">Partido</text>
+      <line class="grafico-cursor" id="grafico-cursor" y1="{{ M_ARR }}" y2="{{ M_ARR + alto }}" x1="0" x2="0" visibility="hidden"/>
+      <path class="grafico-linea grafico-serie-b" d="{{ linea('acumulado_b') }}"/>
+      <path class="grafico-linea grafico-serie-a" d="{{ linea('acumulado_a') }}"/>
+      <circle class="grafico-punta grafico-serie-b" cx="{{ gx(n) }}" cy="{{ gy(fin_b) }}" r="5"/>
+      <circle class="grafico-punta grafico-serie-a" cx="{{ gx(n) }}" cy="{{ gy(fin_a) }}" r="5"/>
+      {% if etiquetas_separadas %}
+      <text class="grafico-etiqueta" x="{{ gx(n) | float + 12 }}" y="{{ gy(fin_a) }}" dominant-baseline="middle">{{ a.nombre }} {{ fin_a }}</text>
+      <text class="grafico-etiqueta" x="{{ gx(n) | float + 12 }}" y="{{ gy(fin_b) }}" dominant-baseline="middle">{{ b.nombre }} {{ fin_b }}</text>
+      {% endif %}
+      {# Zonas invisibles para el mouse: una por partido, más anchas que la
+         línea, para que no haya que apuntarle justo. #}
+      {% for pt in ev %}
+      <rect class="grafico-zona" x="{{ gx(loop.index0) }}" y="{{ M_ARR }}" width="{{ '%.1f' % (ancho / n) }}" height="{{ alto }}"
+            data-x="{{ gx(loop.index) }}"
+            data-titulo="Partido {{ pt.n }} · {{ pt.torneo_nombre }}"
+            data-fase="{{ pt.fase | nombre_modo }}{% if pt.jornada %} · J{{ pt.jornada }}{% endif %}{% if pt.ronda %} · R{{ pt.ronda }}{% endif %}"
+            data-ganador="Ganó {{ a.nombre if pt.gano_a else b.nombre }}"
+            data-marcador="{{ a.nombre }} {{ pt.acumulado_a }} – {{ pt.acumulado_b }} {{ b.nombre }}"/>
+      {% endfor %}
+    </svg>
+    <div class="grafico-tooltip" id="grafico-tooltip" hidden></div>
+  </div>
+</section>
+{% endif %}
+
+{% if enfrentamiento.torneos %}
+<h2 class="ticket-nombre">Historial</h2>
+{# El backend lo manda en orden cronológico; acá se muestra el torneo más
+   reciente arriba. Dentro de cada torneo, los partidos quedan en el orden
+   en que se jugaron. #}
+{% for t in enfrentamiento.torneos | reverse %}
+<section class="enfrentamiento-torneo">
+  <div class="enfrentamiento-torneo-head">
+    <div>
+      <a class="enfrentamiento-torneo-nombre" href="{{ url_for('torneo.detalle', torneo_id=t.torneo_id) }}">{{ t.torneo_nombre }}</a>
+      <p class="ticket-fecha">{{ t.modo | nombre_modo }} · {{ t.fecha }}</p>
+    </div>
+    <span class="enfrentamiento-parcial">{{ t.ganados_a }}–{{ t.ganados_b }}</span>
+  </div>
+  <table class="tabla-datos tabla-enfrentamiento">
+    <thead>
+      <tr><th>Fase</th><th>{{ a.nombre }}</th><th>{{ b.nombre }}</th><th>Ganador</th></tr>
+    </thead>
+    <tbody>
+    {% for p in t.partidos %}
+      <tr>
+        <td>{{ p.fase | nombre_modo }}{% if p.jornada %} · J{{ p.jornada }}{% endif %}{% if p.ronda %} · R{{ p.ronda }}{% endif %}</td>
+        <td>{{ p[campo_a] or '—' }}</td>
+        <td>{{ p[campo_b] or '—' }}</td>
+        <td class="{{ 'enfrentamiento-gano-a' if p.gano_a else 'enfrentamiento-gano-b' }}">{{ a.nombre if p.gano_a else b.nombre }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <p class="empty-title">Todavía no se enfrentaron</p>
+  <p class="empty-body">{{ aclaracion }}</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/grafico_evolucion.js') }}"></script>
+{% endblock %}

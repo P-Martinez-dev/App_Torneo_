@@ -124,6 +124,8 @@ CREATE TABLE configuracion_general (
     mostrar_tile_torneos BOOLEAN NOT NULL DEFAULT TRUE,
     mostrar_tile_jugadores BOOLEAN NOT NULL DEFAULT TRUE,
     mostrar_tile_peleadores BOOLEAN NOT NULL DEFAULT TRUE,
+    -- Sin uso: Enfrentamientos ya no es un tile, se entra desde Jugadores y
+    -- Peleadores. Queda para no tener que tocar la base de producción.
     mostrar_tile_enfrentamientos BOOLEAN NOT NULL DEFAULT TRUE,
     mostrar_tile_historia BOOLEAN NOT NULL DEFAULT TRUE
 );
